@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SLIP — Scalable Locomotion for Imperfect Places</title>
+<meta name="description" content="SLIP is a skid-steer autonomous ground robot developed as an MSc Robotics research platform at TU Delft / RoboHouse, built to study navigation in unstructured, real-world 'imperfect' environments — from lab floors to live construction sites.">
+<meta property="og:title" content="SLIP — Scalable Locomotion for Imperfect Places">
+<meta property="og:description" content="An autonomous ground robot research platform for navigation in unstructured, real-world environments. MSc Robotics, TU Delft × RoboHouse.">
+<meta property="og:image" content="assets/img/hero.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="noise-overlay" aria-hidden="true"></div>
+
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark">SLIP</span>
+      <span class="brand-sub">Scalable Locomotion&nbsp;for&nbsp;Imperfect&nbsp;Places</span>
+    </a>
+    <div class="header-right">
+    <nav class="site-nav" id="siteNav">
+      <a href="#overview">Overview</a>
+      <a href="#platform">Platform</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#field">Field Trials</a>
+      <a href="#research">Research</a>
+      <a href="https://example.com/amoeba-mppi-thesis" target="_blank" rel="noopener" class="ext-link" title="Opens the Geodesic Amoeba MPPI thesis site in a new tab — placeholder link, swap in the real URL once that site is live">Amoeba MPPI ↗</a>
+      <a href="#timeline">Timeline</a>
+      <a href="#about">About</a>
+      <a class="nav-cta" href="assets/docs/SLIP-thesis-pitch.pdf" target="_blank" rel="noopener">Thesis PDF ↓</a>
+    </nav>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="hero">
+    <div class="hero-media">
+      <img src="assets/img/hero.jpg" alt="SLIP, a four-wheel skid-steer ground robot with all-terrain tires and an aluminum chassis, photographed indoors at RoboHouse." loading="eager">
+      <div class="hero-scrim"></div>
+      <div class="hero-fade" aria-hidden="true"></div>
+    </div>
+    <div class="hero-content">
+      <p class="eyebrow">MSc Robotics research platform · TU Delft × RoboHouse</p>
+      <h1>SLIP<span class="hero-h1-sub">Scalable Locomotion for Imperfect Places</span></h1>
+      <p class="hero-lede">
+        A skid-steer autonomous ground robot built to study navigation in the environments that break tidy assumptions —
+        uneven floors, thresholds, scaffolding, and active construction sites. SLIP is the experimental platform behind an
+        MSc Robotics research effort into sampling-based, uncertainty-aware navigation for unstructured terrain.
+      </p>
+      <div class="hero-actions">
+        <a href="#field" class="btn btn-primary">See it on a real construction site ↓</a>
+        <a href="assets/docs/SLIP-thesis-pitch.pdf" class="btn btn-ghost" target="_blank" rel="noopener">Download thesis pitch (PDF)</a>
+      </div>
+      <ul class="chip-row" aria-label="Key technologies">
+        <li>ROS 2</li><li>Nav2</li><li>FAST-LIO2</li><li>Jetson Orin Nano</li><li>Skid-Steer UGV</li>
+      </ul>
+    </div>
+    <a class="scroll-cue" href="#overview" aria-label="Scroll to overview"><span></span></a>
+  </section>
+
+  <!-- ============ OVERVIEW / ABSTRACT ============ -->
+  <section class="section" id="overview">
+    <div class="section-inner narrow">
+      <p class="section-kicker">01 — Overview</p>
+      <h2>Most navigation stacks assume a flat, indoor floor, <b>SLIP</b> is built to run outdoors, on real ground.</h2>
+      <div class="abstract-grid">
+        <p class="abstract-lead">
+          <strong>SLIP</strong> (Scalable Locomotion for Imperfect Places) is an outdoor autonomous ground robot — an
+          instrumented, all-terrain skid-steer UGV — built to traverse the terrain most navigation stacks never get
+          tested on: uneven ground, loose rubble, thresholds, scaffolding, and the shifting floors of an active
+          construction site. It exists to develop and validate autonomous navigation outdoors, in conditions well
+          outside the flat, static floors most mobile robots are demonstrated on.
+        </p>
+        <div class="abstract-facts">
+          <div class="fact">
+            <span class="fact-label">Origin</span>
+            <span class="fact-value">MSc Robotics thesis, TU Delft — continued as a research platform through robotics
+              engineering work at RoboHouse.</span>
+          </div>
+          <div class="fact">
+            <span class="fact-label">Research question</span>
+            <span class="fact-value">Can sampling-based, uncertainty-aware control (MPPI) outperform classical planners
+              for a real skid-steer UGV navigating unstructured, dynamic terrain?</span>
+          </div>
+          <div class="fact">
+            <span class="fact-label">Validation</span>
+            <span class="fact-value">Lab autonomy trials at RoboHouse, plus real-world payload-transport deployments on
+              an active construction site.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PLATFORM ============ -->
+  <section class="section alt" id="platform">
+    <div class="section-inner">
+      <p class="section-kicker">02 — The Robot Platform</p>
+      <h2>Built rugged, instrumented, and CAN-driven</h2>
+      <p class="section-intro">
+        The base is a four-wheel skid-steer chassis with all-terrain tires, chosen for its simplicity and ability to
+        traverse loose or uneven ground. Every subsystem — power, actuation, compute, and sensing — was integrated and,
+        in the case of the motor control and sensor mounts, custom-built by hand.
+      </p>
+
+      <div class="spec-columns">
+        <div class="spec-card">
+          <h3>Hardware</h3>
+          <ul class="spec-list">
+            <li><span>Chassis</span><span>4-wheel skid-steer, all-terrain tires, ≈1.52&nbsp;m wheelbase</span></li>
+            <li><span>Actuation</span><span>ODrive&nbsp;S1 motor controllers over CAN bus</span></li>
+            <li><span>Perception</span><span>Intel RealSense RGB-D · dual AiRY LiDAR (front + rear)</span></li>
+            <li><span>IMU</span><span>Adafruit BNO085</span></li>
+            <li><span>Power</span><span>Custom Li-ion pack, 3D-printed battery enclosure</span></li>
+          </ul>
+        </div>
+        <div class="spec-card">
+          <h3>Compute &amp; Software</h3>
+          <ul class="spec-list">
+            <li><span>Compute</span><span>Nvidia Jetson Orin Nano + SSD storage</span></li>
+            <li><span>OS</span><span>JetPack&nbsp;6.2 (Ubuntu&nbsp;22.04)</span></li>
+            <li><span>Middleware</span><span>ROS&nbsp;2&nbs</span></li>
+            <li><span>Control</span><span>ROS&nbsp;2 diff-drive controller → ODrive over CAN</span></li>
+            <li><span>Custom parts</span><span>3D-printed LiDAR casing &amp; battery mount, hand-soldered ODrive carrier board</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="media-gallery" data-gallery>
+        <figure class="g-item g-wide">
+          <img src="assets/img/build-early-1.jpg" alt="Assembled SLIP chassis on the workshop floor during initial build, showing the aluminum deck and skid-steer wheels." loading="lazy">
+          <figcaption>Rolling chassis, early assembly — RoboHouse workshop.</figcaption>
+        </figure>
+        <figure class="g-item">
+          <img src="assets/img/cad-full.jpg" alt="CAD render of the full SLIP chassis showing wheel hubs, motor housings, and the underground.nl branded side panel." loading="lazy">
+          <figcaption>Full mechanical CAD assembly.</figcaption>
+        </figure>
+        <figure class="g-item video-item">
+          <video src="assets/video/cad-wheel.mp4" poster="assets/img/poster-cad-wheel.jpg" muted loop playsinline preload="none" data-autoplay></video>
+          <button class="play-badge" aria-hidden="true"></button>
+          <figcaption>Exploded wheel &amp; gearbox assembly.</figcaption>
+        </figure>
+        <figure class="g-item video-item">
+          <video src="assets/video/first-trial.mp4" poster="assets/img/poster-first-trial.jpg" muted loop playsinline preload="none" data-autoplay></video>
+          <button class="play-badge" aria-hidden="true"></button>
+          <figcaption>First trial — wheels spinning on the bare, hand-wired frame.</figcaption>
+        </figure>
+        <figure class="g-item video-item">
+          <video src="assets/video/cad-exploded.mp4" poster="assets/img/poster-cad-exploded.jpg" muted loop playsinline preload="none" data-autoplay></video>
+          <button class="play-badge" aria-hidden="true"></button>
+          <figcaption>Full chassis, exploded view.</figcaption>
+        </figure>
+        <figure class="g-item">
+          <img src="assets/img/electronics-battery.jpg" alt="Lithium battery pack under assembly with terminal hardware and a multimeter for cell verification." loading="lazy">
+          <figcaption>Battery pack assembly &amp; cell verification.</figcaption>
+        </figure>
+        <figure class="g-item">
+          <img src="assets/img/battery-pack.jpg" alt="Custom lithium battery pack fully wired, with a BMS protection board and hand-soldered balance wires." loading="lazy">
+          <figcaption>Battery pack wired up, with the BMS protection board.</figcaption>
+        </figure>
+        <figure class="g-item">
+          <img src="assets/img/battery-assembly-cad.jpg" alt="CAD model of the battery pack cell layout, showing prismatic cells wired together with bus-bars." loading="lazy">
+          <figcaption>Battery pack assembly — cell layout &amp; bus-bar routing in CAD.</figcaption>
+        </figure>
+        <figure class="g-item">
+          <img src="assets/img/hardware-wheels.jpg" alt="Set of four all-terrain wheels and tires prepared for assembly." loading="lazy">
+          <figcaption>All-terrain wheel set.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PIPELINE ============ -->
+  <section class="section" id="pipeline">
+    <div class="section-inner">
+      <p class="section-kicker">03 — System Pipeline</p>
+      <h2>Sensing to actuation, end to end</h2>
+      <p class="section-intro">
+        The current stack runs entirely on-board the Jetson Orin Nano over ROS&nbsp;2. It was brought up incrementally —
+        teleoperation first, then LiDAR odometry, then mapping and the Nav2 stack — and every stage was validated on
+        hardware before moving to the next.
+      </p>
+
+      <div class="pipeline-flow" role="img" aria-label="Pipeline: Sensing (LiDAR, IMU, RGB-D) feeds State Estimation (RF2O / LiDAR odometry plus EKF), which feeds Mapping (Cartographer, migrating to FAST-LIO2), which feeds the Nav2 stack, which feeds Control (ROS 2 differential-drive controller over ODrive CAN).">
+        <div class="flow-node">
+          <span class="flow-index">01</span>
+          <h4>Sensing</h4>
+          <p>LiDAR (front + rear)<br>IMU · RGB-D</p>
+        </div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node">
+          <span class="flow-index">02</span>
+          <h4>State Estimation</h4>
+          <p>RF2O / LiDAR odometry<br>+ EKF fusion</p>
+        </div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node">
+          <span class="flow-index">03</span>
+          <h4>Mapping</h4>
+          <p>Cartographer<br>→ migrating to FAST-LIO2</p>
+        </div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node">
+          <span class="flow-index">04</span>
+          <h4>Planning</h4>
+          <p>Nav2 stack</p>
+        </div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node flow-node-end">
+          <span class="flow-index">05</span>
+          <h4>Control</h4>
+          <p>ROS 2 diff-drive<br>→ ODrive CAN</p>
+        </div>
+      </div>
+
+      <div class="status-strip">
+        <p class="status-strip-title">Working on hardware today</p>
+        <ul class="status-list">
+          <li>Teleoperation</li>
+          <li>LiDAR odometry</li>
+          <li>Full ROS 2 integration</li>
+          <li>Nav2 stack running on-robot</li>
+          <li>Autonomous point-to-point navigation</li>
+        </ul>
+      </div>
+
+      <div class="video-row">
+        <div class="video-card">
+          <video src="assets/video/nav-trail.mp4" poster="assets/img/poster-nav-trail.jpg" muted loop playsinline preload="none" controls data-autoplay></video>
+          <p class="video-caption">The arcing marks on the floor are SLIP's own wheel
+            tracks from repeated trials.</p>
+        </div>
+        <div class="video-card">
+          <video src="assets/video/auto-drive.mp4" poster="assets/img/poster-auto-drive.jpg" muted loop playsinline preload="none" controls data-autoplay></video>
+          <p class="video-caption">Autonomous point-to-point driving inside the RoboHouse lab —
+            holding a clean path around desks, carts, and neighbouring lab robots on shared floor space.</p>
+        </div>
+      </div>
+
+      <p class="mapping-grid-label">Perception &amp; mapping, on real hardware</p>
+      <div class="mapping-grid mapping-grid-3">
+        <figure><img src="assets/img/mapping-pointcloud.jpg" alt="RViz view of a LiDAR-inertial point-cloud reconstruction of a corridor, colored by intensity, built from FAST-LIO odometry." loading="lazy"><figcaption>LiDAR-inertial point-cloud reconstruction (FAST-LIO)</figcaption></figure>
+        <figure><img src="assets/img/mapping-tf-frames.jpg" alt="RViz view of SLIP's sensor and wheel TF frame tree — front and rear LiDAR, RealSense, and all four wheel frames — overlaid on a live point cloud." loading="lazy"><figcaption>Sensor frame tree over the live point cloud — front + rear LiDAR</figcaption></figure>
+        <figure><img src="assets/img/mapping-slam-map.jpg" alt="RViz view of an occupancy grid map built from a real SLAM run, with a live laser scan overlaid." loading="lazy"><figcaption>Occupancy map built from a real SLAM run</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CHALLENGES ============ -->
+  <section class="section alt" id="challenges">
+    <div class="section-inner">
+      <p class="section-kicker">04 — Practical Challenges</p>
+      <h2>What broke, and how it was fixed</h2>
+      <div class="challenge-table" role="table" aria-label="Practical difficulties and fixes">
+        <div class="ct-row ct-head" role="row">
+          <span role="columnheader">Domain</span>
+          <span role="columnheader">Problem observed</span>
+          <span role="columnheader">Fix applied</span>
+        </div>
+        <div class="ct-row" role="row">
+          <span data-label="Domain">Hardware</span>
+          <span data-label="Problem">ODrive faults &amp; instability under high load</span>
+          <span data-label="Fix">Controller re-tuning and systematic fault analysis</span>
+        </div>
+        <div class="ct-row" role="row">
+          <span data-label="Domain">Hardware</span>
+          <span data-label="Problem">Unreliable wheel odometry on loose terrain</span>
+          <span data-label="Fix">Switched to LiDAR-inertial odometry</span>
+        </div>
+        <div class="ct-row" role="row">
+          <span data-label="Domain">Perception</span>
+          <span data-label="Problem">LiDAR occlusions in cluttered scenes</span>
+          <span data-label="Fix">Added AiRY LiDAR units + FAST-LIO2, with a custom-printed sensor casing</span>
+        </div>
+        <div class="ct-row" role="row">
+          <span data-label="Domain">Navigation</span>
+          <span data-label="Problem">Local planner instability in narrow spaces</span>
+          <span data-label="Fix">Motivates the MPPI-based research direction below</span>
+        </div>
+      </div>
+
+      <div class="mess-intro">
+        <h3>In the weeds: what actually went wrong</h3>
+        <p>The table above is the tidy summary. This is the longer, messier version in order, roughly, of how it happened.</p>
+      </div>
+
+      <div class="mess-list">
+        <div class="mess-item">
+          <div class="mess-media-pair">
+            <figure><img src="assets/img/fast-lio-messup.jpg" alt="RViz showing FAST-LIO's estimated pose diverging into a fan of pose arrows pointing in many different directions, instead of a clean trajectory." loading="lazy"></figure>
+            <div class="mess-video">
+              <video src="assets/video/state-estimation-fast-lio.mp4" poster="assets/img/poster-state-estimation-fast-lio.jpg" muted loop playsinline preload="none" controls data-autoplay></video>
+            </div>
+          </div>
+          <div class="mess-copy">
+            <h4>Getting FAST-LIO to say anything at all — then watching it fall apart</h4>
+            <p>The LiDAR sits tilted 45° on the chassis 📐 — that gives it a much better view of the ground and a lot
+              more points to localise and map against, instead of losing itself in featureless open space. Getting
+              FAST-LIO to actually agree with that mounting was another story. I had to add a matrix-inverse
+              calculation into FAST-LIO's source to get the LiDAR's orientation right relative to <code>base_link</code>,
+              which meant pulling proper calibration values off the sensor first — thankfully FAST-LIO ships its own
+              calibration stack, or that would've been hell 😅. Next up was syncing LiDAR points and IMU readings onto
+              the same timestamp, which took its own share of trial and error. After a lot of runs that went nowhere,
+              it finally started tracking cleanly — yayyy, let's go 🎉</p>
+          </div>
+        </div>
+
+        <div class="mess-item">
+          <div class="mess-video">
+            <video src="assets/video/nvblox.mp4" poster="assets/img/poster-nvblox.jpg" muted loop playsinline preload="none" controls data-autoplay></video>
+          </div>
+          <div class="mess-copy">
+            <h4>Trying nvblox as an alternative</h4>
+            <p>I'd originally planned to get state estimation from visual-inertial odometry 📷 — it was my first time
+              working with VIO and I wanted to get it running properly. I tried OpenVINS first, but camera-IMU
+              calibration took forever to get right 🥲, and on top of that it turned out to be a much bigger compute
+              bottleneck than expected for a Jetson Orin Nano — eventually I gave up on it. I switched to NVIDIA's
+              nvblox instead and was genuinely happy with the runs I got out of it 🙌. Getting there wasn't trivial
+              either — the Isaac ROS Docker container alone was around 46GB 🐳💀, and just wrangling that image onto
+              the Orin Nano was an experience of its own.</p>
+          </div>
+        </div>
+        <div class="mess-item">
+          <figure><img src="assets/img/board-burn.jpg" alt="A motor controller board being inspected by hand, with a scorched, discolored patch near one of the terminal connectors." loading="lazy"></figure>
+          <div class="mess-copy">
+            <h4>This is fine 🔥🐶</h4>
+            <p>What's a robotics project if you don't burn a board or two along the way? We accidentally shorted one
+              of the boards just a few weeks before the first checkpoint deadline — a proper "chuckles, I'm in
+              danger" moment 😅. Nerve-wracking and stressful in the room at the time; hilarious in hindsight every
+              time I look back at this photo now.</p>
+          </div>
+        </div>
+        <div class="mess-item">
+          <figure><img src="assets/img/wheel-repair.jpg" alt="SLIP's chassis stripped down for wheel and hub repair, wheels removed and laid out around it with tools, white grease, and a mallet." loading="lazy"></figure>
+          <div class="mess-copy">
+            <h4>Wheel hubs, round two — my "007" phase</h4>
+            <p>Around the lab this stretch got nicknamed "007": 0 successful trials on the first attempt, 0 times I
+              didn't break something, 7 housings cracked along the way 🎯. SLIP weighs about 80&nbsp;kg, so swapping
+              anything on a prototype that size is already a slog — but I kept pushing it to find where its actual
+              limits were. Top speed on paper is 3.6&nbsp;m/s, and the PLA hub housings just couldn't take the torque
+              out at that end of the envelope; they'd crack, and every time that happened I had to fully dismount and
+              remount the gearbox to swap the housing in. A couple of times I even forgot to seat a gear on the way
+              back together and had to redo the whole thing a second time 🙃.</p>
+          </div>
+        </div>
+        <div class="mess-item">
+          <figure><img src="assets/img/slam-sim.jpg" alt="Simulated robot with a fan of LiDAR rays among sphere obstacles in a benchmark-style simulation environment." loading="lazy"></figure>
+          <div class="mess-copy">
+            <h4>Testing in simulation first</h4>
+            <p>Everything got built in gazebo sim first. The autonomy stack was tested there extensively before it ever
+              touched hardware, and along the way I found a million ways to break things 🧵: SLAM maps scattering
+              instead of converging, odometry that quietly drifted off, the robot refusing to move at all because
+              torque and acceleration limits weren't set right, an unrealistic mass, wrong
+              TFs on the wheels, wrong joint types, floor friction way too high, even the wrong axle length. I could
+              go on — but every one of those mistakes is exactly what gives me the confidence now to know where to
+              look and what to check the moment something breaks on the real robot. And on top of all that, porting
+              ROS&nbsp;1 packages to ROS&nbsp;2 was its own special kind of irritating — most of what I wanted to test
+              only existed on ROS&nbsp;1, so it was either port it myself or go digging for a ROS&nbsp;2 fork with
+              two or three GitHub stars and hope it actually worked 😅.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FIELD DEPLOYMENT ============ -->
+  <section class="section field-section" id="field">
+    <div class="section-inner">
+      <p class="section-kicker">05 — Field Trials</p>
+      <h2>Off the lab floor: real construction sites</h2>
+      <p class="section-intro">
+        The clearest test of "imperfect places" isn't a lab — it's an active build site mid-fit-out: unfinished concrete,
+        door thresholds, scaffolding, and material that needs to move. Across multiple site visits, SLIP was deployed to
+        manually and semi-autonomously haul plywood sheeting, boxed material, and strapped blocks over exactly that kind
+        of terrain — including an onboard scissor-lift platform for variable-height loads and raw paving-to-decking
+        threshold crossings.
+      </p>
+      <div class="field-scroll" data-scroll-row>
+        <figure class="field-card">
+          <video src="assets/video/site-1.mp4" poster="assets/img/poster-site-1.jpg" muted loop playsinline preload="none" controls data-autoplay></video>
+          <figcaption>Carrying a plywood panel across an unfinished warehouse floor.</figcaption>
+        </figure>
+        <figure class="field-card">
+          <video src="assets/video/site-6.mp4" poster="assets/img/poster-site-6.jpg" muted loop playsinline preload="none" controls data-autoplay></video>
+          <figcaption>Hauling boxed material along an elevated scaffolded walkway, on-site with the crew.</figcaption>
+        </figure>
+        <figure class="field-card">
+          <video src="assets/video/site-3.mp4" poster="assets/img/poster-site-3.jpg" muted loop playsinline preload="none" controls data-autoplay></video>
+          <figcaption>Navigating a scaffolded building entrance with a panel load.</figcaption>
+        </figure>
+        <figure class="field-card">
+          <video src="assets/video/site-7.mp4" poster="assets/img/poster-site-7.jpg" muted loop playsinline preload="none" controls data-autoplay></video>
+          <figcaption>Carrying strapped blocks and bagged material across a raw, unfinished interior.</figcaption>
+        </figure>
+        <figure class="field-card">
+          <video src="assets/video/site-4.mp4" poster="assets/img/poster-site-4.jpg" muted loop playsinline preload="none" controls data-autoplay></video>
+          <figcaption>Onboard scissor-lift platform raising boxed material through a doorway.</figcaption>
+        </figure>
+        <figure class="field-card">
+          <video src="assets/video/site-5.mp4" poster="assets/img/poster-site-5.jpg" muted loop playsinline preload="none" controls data-autoplay></video>
+          <figcaption>A second exterior site — crossing scaffolding decking past a materials bin.</figcaption>
+        </figure>
+        <figure class="field-card">
+          <video src="assets/video/site-2.mp4" poster="assets/img/poster-site-2.jpg" muted loop playsinline preload="none" controls data-autoplay></video>
+          <figcaption>Material transport through an active construction interior.</figcaption>
+        </figure>
+        <figure class="field-card is-landscape">
+          <video src="assets/video/scaffolds.mp4" poster="assets/img/poster-scaffolds.jpg" muted loop playsinline preload="none" controls data-autoplay></video>
+          <figcaption>Terrain test: crossing a paving-to-decking threshold on the bare frame.</figcaption>
+        </figure>
+      </div>
+      <p class="field-note">Filmed across multiple real sites and fit-outs, not staged demos — every threshold, cable run, and
+        uneven patch of floor is exactly the kind of condition SLIP's navigation research targets.</p>
+    </div>
+  </section>
+
+  <!-- ============ RESEARCH DIRECTION ============ -->
+  <section class="section" id="research">
+    <div class="section-inner narrow">
+      <p class="section-kicker">06 — Research Direction</p>
+      <h2>Toward uncertainty-aware, 3D-aware navigation</h2>
+      <p class="section-intro">
+        SLIP exists to test navigation ideas on a real, physically difficult platform rather than in simulation alone.
+        The current direction centers on sampling-based stochastic optimal control for ground robot navigation —
+        specifically Model Predictive Path Integral control (MPPI) as an approach to handling uncertainty and dynamic
+        environments that classical planners tend to handle poorly.
+      </p>
+
+      <div class="research-list">
+        <div class="research-item">
+          <h4>Sampling-based stochastic control</h4>
+          <p>Growing interest in sampling-based stochastic optimal control for robot navigation, with MPPI as a
+            promising approach for handling uncertainty and dynamic environments in real time.</p>
+        </div>
+        <div class="research-item">
+          <h4>3D-aware MPPI</h4>
+          <p>Current focus: MPPI variants that incorporate environment structure directly into trajectory sampling,
+            rather than treating terrain as a flat 2D costmap.</p>
+        </div>
+        <div class="research-item">
+          <h4>LiDAR-based perception integration</h4>
+          <p>Coupling the planner with FAST-LIO2 and a live point-cloud map, so trajectory sampling reasons about
+            real 3D structure rather than a pre-built map.</p>
+        </div>
+        <div class="research-item">
+          <h4>Benchmarking</h4>
+          <p>Comparing the resulting controller against classical planners on the same hardware, in the same
+            unstructured environments.</p>
+        </div>
+      </div>
+
+      <div class="roadmap">
+        <h3>Roadmap</h3>
+        <ul class="roadmap-list">
+          <li>~1 year of secured, dedicated access to the robot platform</li>
+          <li>Develop a real-world outdoor test environment near RoboHouse</li>
+          <li>Resolve networking &amp; communication constraints for outdoor experiments</li>
+          <li>Target a practical, socially relevant autonomous navigation system</li>
+          <li>Exploring reinforcement learning as a complementary direction</li>
+          <li>Contingency: Clearpath Husky UGV or simulation-based evaluation if hardware access changes</li>
+        </ul>
+        <a class="about-link ext-link" href="https://example.com/amoeba-mppi-thesis" target="_blank" rel="noopener" title="Placeholder link, swap in the real URL once the thesis site is live">The full MPPI research write-up lives on a separate site ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TIMELINE ============ -->
+  <section class="section alt" id="timeline">
+    <div class="section-inner">
+      <p class="section-kicker">07 — Build Timeline</p>
+      <h2>From bare frame to field trials</h2>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-marker"></div>
+          <div class="tl-content">
+            <span class="tl-date">2024</span>
+            <h4>Thesis pitch &amp; literature review</h4>
+            <p>Research direction defined: sampling-based, uncertainty-aware navigation (MPPI) for an unstructured-terrain UGV.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-marker"></div>
+          <div class="tl-content">
+            <span class="tl-date">Oct 2025</span>
+            <h4>Mechanical build &amp; CAD</h4>
+            <p>Chassis assembly, wheel/gearbox integration, and full mechanical CAD at the RoboHouse workshop.</p>
+            <img src="assets/img/early-days.jpg" alt="Bare SLIP chassis on hub motors, powered from a lead-acid car battery on a desk, with a terminal showing a CAN interface error in the background.">
+            <p class="tl-caption">Early bring-up on the bare chassis, before there was a proper battery pack or onboard compute to speak of.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-marker"></div>
+          <div class="tl-content">
+            <span class="tl-date">Nov – Dec 2025</span>
+            <h4>Electronics, autonomy stack &amp; lab trials</h4>
+            <p>ODrive integration, battery pack assembly, ROS 2 bring-up, LiDAR odometry, mapping, and the first
+              autonomous point-to-point runs at RoboHouse.</p>
+            <video src="assets/video/early-prototype.mp4" poster="assets/img/poster-early-prototype.jpg" muted loop playsinline preload="none" controls data-autoplay></video>
+            <p class="tl-caption">The bare chassis under teleoperation — a laptop stood in for the onboard compute during early bring-up.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-marker"></div>
+          <div class="tl-content">
+            <span class="tl-date">2026</span>
+            <h4>Field validation</h4>
+            <p>Deployment on an active construction site: real payload transport over thresholds, scaffolding, and
+              unfinished flooring — the environments the research is ultimately aimed at.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section class="section about-section" id="about">
+    <div class="section-inner narrow">
+      <p class="section-kicker">08 — About</p>
+      <div class="about-grid">
+        <img class="about-photo" src="assets/img/venue-atrium.jpg" alt="SLIP staged in the RoboHouse atrium in the evening." loading="lazy">
+        <div class="about-copy">
+          <h2>Saran Sundar Subbiah</h2>
+          <p class="about-role">MSc Robotics · TU Delft — Robotics / Software Engineer · RoboHouse</p>
+          <p>
+            SLIP is developed as part of my MSc Robotics thesis work at TU Delft, in collaboration with RoboHouse,
+            where I also work as a robotics software engineer. The project spans mechanical design, electronics
+            integration, and autonomy software — and, most recently, taking that software out of the lab and onto a
+            real construction site.
+          </p>
+          <div class="about-links">
+            <a href="mailto:saransundar2002@gmail.com" class="about-link">Email</a>
+            <a href="https://www.linkedin.com/in/saran-sundar/" class="about-link" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="https://github.com/SaranSundar08" class="about-link" target="_blank" rel="noopener">GitHub</a>
+            <a href="assets/docs/SLIP-thesis-pitch.pdf" class="about-link" target="_blank" rel="noopener">Thesis Pitch (PDF)</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>SLIP — Scalable Locomotion for Imperfect Places</span>
+    <span class="footer-sep">·</span>
+    <span>MSc Robotics, TU Delft × RoboHouse</span>
+    <span class="footer-sep">·</span>
+    <span id="footerYear"></span>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>

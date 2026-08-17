@@ -1,0 +1,9 @@
+# Raw source media (originals) — not published, only the processed
+# copies in assets/ are part of the site.
+/SLIP_images/
+
+.DS_Store
+Thumbs.db
+
+# Local Claude Code session settings — not site content.
+/.claude/
