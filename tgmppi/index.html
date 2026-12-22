@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TG-MPPI: Topology-Guided MPPI on SLIP</title>
+<meta name="description" content="TG-MPPI derives ancillary MPPI proposals from locally reachable geodesic structure and space–time routes and pools them in one sampling budget. MSc Robotics thesis, TU Delft, validated on the SLIP skid-steer robot.">
+<meta property="og:title" content="TG-MPPI on SLIP: a Skid-Steer Robot for Imperfect Places">
+<meta property="og:description" content="Topology-guided sampling for MPPI in constrained dynamic environments. MSc Robotics thesis, TU Delft.">
+<meta property="og:image" content="img/teaser-poster.jpg">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Castoro&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="topbar"><div class="wide"><a href="../">← SLIP project</a><a href="#bibtex">BibTeX</a></div></div>
+
+<header class="title-block"><div class="col">
+  <h1>TG-MPPI on SLIP</h1>
+  <p class="sub">Topology-Guided MPPI for a Skid-Steer Robot in Imperfect Places</p>
+  <p class="authors">Saran Sundar Subbiah</p>
+  <p class="affil">R2C Lab, RoboHouse · Delft University of Technology</p>
+  <p class="venue">MSc Robotics thesis · Supervisor: Dr. Laura Ferranti · December 2026</p>
+  <div class="links">
+    <a class="pill" href="../assets/docs/TGMPPI-thesis.pdf" target="_blank" rel="noopener">📄 Thesis (PDF)</a>
+    <a class="pill" href="https://github.com/SaranSundar08/SLIP" target="_blank" rel="noopener">⌥ Code</a>
+    <a class="pill" href="../">🤖 SLIP platform</a>
+  </div>
+</div></header>
+
+<div class="teaser"><div class="wide">
+  <video autoplay muted loop playsinline preload="metadata" poster="img/teaser-poster.jpg"><source src="video/dynamic-sim.mp4" type="video/mp4"></video>
+  <p class="cap"><b>Fifteen moving obstacles, same world, same obstacle motion.</b> Left: MPPI. Right: TG-MPPI. Shown at 3× speed from the Gazebo benchmark.</p>
+</div></div>
+
+<section class="abstract"><div class="col">
+  <h2>Abstract</h2>
+  <p>Model Predictive Path Integral (MPPI) control can struggle in constrained dynamic environments when feasible manoeuvres form several distinct route modes. This work presents <b>TG-MPPI</b>, a topology-guided formulation that derives ancillary control proposals from locally reachable geodesic structure, with an optional space–time extension for timing alternatives, and pools their samples within a standard MPPI control update.</p>
+  <p>The work also contributes <b>SLIP</b>, a custom four-wheel skid-steer robot built for material transport on construction sites, whose design, construction and ROS 2 autonomy stack were developed with a multidisciplinary team, with the author leading the software and autonomy integration. TG-MPPI is implemented as a Nav2 controller and compared with prediction-aware Nav2 MPPI in Gazebo. It preserves static-navigation performance, and in dynamic worlds the full controller completed more planned legs (63% against 52%), a difference whose interval includes zero. An ablation with the guidance disabled links the lower contact rate (14% against 23% of legs) to the guidance rather than to the implementation.</p>
+  <p>On SLIP, the controller drove a narrow passage and a cluttered arena without intervention and kept a larger clearance around virtual moving obstacles (median 0.22 m against 0.10 m) in a small comparison. The data show favourable trends but do not establish a general advantage over prediction-aware MPPI.</p>
+</div></section>
+
+<section class="alt"><div class="col">
+  <h2>Why topology?</h2>
+  <p>MPPI scores sampled control sequences and updates a nominal sequence with a cost-weighted average. Its performance depends on whether the finite sample population contains useful alternatives. Perturbations around the previous solution may not cover another traversable route when the nominal route becomes blocked, and a larger noise variance broadens the search without directing samples toward distinct passages.</p>
+  <p>In dynamic clutter the controller must decide not only <i>where</i> to move but also <i>when</i>: passing before an obstacle, passing behind it, waiting and detouring can all be distinct feasible manoeuvres. TG-MPPI builds proposals for these alternatives from the free-space geometry <i>before</i> sampling, rather than discovering modes afterwards by clustering rollouts.</p>
+</div></section>
+
+<section id="method"><div class="col">
+  <h2>Method</h2>
+  <p class="lead">TG-MPPI places part of MPPI's sampling budget where a route exists, instead of relying only on random perturbations of the previous solution.</p>
+
+  <figure><img src="img/overview.jpg" alt="TG-MPPI pipeline" width="1600" height="533" loading="lazy">
+    <figcaption><b>Overview.</b> Spatial guidance branches are extracted from a geodesic field built on the local costmap. A separate time-expanded graph uses predicted obstacle motion to generate timing alternatives. These proposals guide sampling alongside a nominal fallback; all rollouts are scored with a common cost and combined through a pooled softmax update.</figcaption></figure>
+  <figure><img src="img/workflow.jpg" alt="TG-MPPI control workflow block diagram" width="1900" height="880" loading="lazy">
+    <figcaption><b>Control workflow, one cycle.</b> Geodesic flooding extracts spatial pseudopods, while tracked obstacle predictions support space–time alternatives. Both become validated control-sequence means that guide sampling alongside the shifted previous solution. Rollouts are scored by common critics, including predicted-obstacle penalties, and merged by one pooled softmax. The result is constrained and smoothed before execution.</figcaption></figure>
+
+  <p style="margin-top:1.6em">Each control cycle TG-MPPI (i) floods the free space reachable within a bounded travel distance, (ii) turns the exits of that region into guidance paths called pseudopods, (iii) converts each path into a control sequence and shares the rollout budget between these sequences and the shifted previous solution, (iv) scores every sequence with one common cost including predicted obstacle motion, and (v) optionally adds timing alternatives through a space–time search. All sequences are combined through one pooled update.</p>
+
+  <h3>0 · Background: MPPI with ancillary sampling</h3>
+  <p>With a unicycle rollout model $x_{t+1}=f(x_t,u_t)$ approximating skid-steer motion, a control sequence $U=(u_0,\dots,u_{T-1})$ has cost $S(U)=\phi(x_T)+\sum_t \ell_t(x_t,u_t)$. Information-theoretic MPPI draws $N$ perturbed sequences around a nominal one and weights them exponentially in cost:</p>
+  <div class="eq">$$w^{(i)}=\frac{\exp\!\big[-(S^{(i)}-S_{\min})/\lambda\big]}{\sum_{j=1}^{N}\exp\!\big[-(S^{(j)}-S_{\min})/\lambda\big]},\qquad u_t^{*}=\bar u_t+\sum_{i=1}^{N}w^{(i)}\epsilon_t^{(i)}$$</div>
+  <p>Biased-MPPI lets samples come from ancillary proposals with means $\mu_m$ and Gaussian noise $\Sigma$. Scoring each row against its own generating mean cancels the density ratio, so the whole batch is combined in a single pooled update:</p>
+  <div class="eq">$$\hat S^{(i)}=S(U^{(i)})+C^{(i)}_{\text{ctrl}},\qquad w^{(i)}=\frac{\exp[-(\hat S^{(i)}-\hat S_{\min})/\lambda]}{\sum_{k}\exp[-(\hat S^{(k)}-\hat S_{\min})/\lambda]},\qquad u_t^{*}=\sum_{i=1}^{N}w^{(i)}u_t^{(i)}$$</div>
+  <p>Biased-MPPI supplies the mechanism but not the proposals. TG-MPPI's contribution is generating those proposal means online from local geometry and predicted motion.</p>
+
+  <h3>1–3 · From costmap to guided samples</h3>
+<p class="hint">Nine steps on one scene. Use the arrows below, the dots, or your keyboard's ← → keys.</p>
+<div class="stack" data-stack tabindex="0" aria-label="Step-by-step viewer">
+<div class="step">
+  <div class="step-text"><div class="step-tag">1 · Geodesic flood and robot-centred body</div><p class="step-intro">The first stage finds the free space connected to the robot within a bounded travel distance. Each figure below is one stage of the construction on the same scene: the robot (black rectangle) facing a cluttered gap, with the reference plan leading up to the goal.</p><div class="step-n">1</div><h4>Inflate obstacles to find free space</h4><p>Obstacles in the local costmap are inflated by a circular planning radius $r_p$. The remaining cells form the free set $\mathcal F$, joined into an eight-connected graph. The circular approximation is only for generating guidance; projected rollouts are later checked against the true rectangular footprint.</p></div>
+  <figure><img src="img/steps/pod_1.jpg" alt="Inflate obstacles to find free space" width="640" height="698" loading="lazy"></figure>
+</div>
+<div class="step">
+  <div class="step-text"><div class="step-tag">1 · Geodesic flood and robot-centred body</div><div class="step-n">2</div><h4>Shortest grid-path distance from the robot</h4><p>Dijkstra's algorithm is run once from the robot cell $p_r$. This single expansion gives the shortest traversable distance to every reachable cell, so all candidate exits are compared without a separate search per exit.</p><div class="eq">$$d_r(p)=\min_{\xi:\,p_r\to p}\ \sum_{e\in\xi}w(e)$$</div></div>
+  <figure><img src="img/steps/pod_2.jpg" alt="Shortest grid-path distance from the robot" width="640" height="698" loading="lazy"></figure>
+</div>
+<div class="step">
+  <div class="step-text"><div class="step-tag">1 · Geodesic flood and robot-centred body</div><div class="step-n">3</div><h4>The robot-centred body and its edge</h4><p>A travel budget $\rho$ bounds the <i>geodesic body</i>, whose shape follows passages around obstacles. Its outward membrane marks cells from which the flood could continue; an edge adjacent only to an obstacle is not an exit. The evaluated $\rho=4.2$ m is 75% of the 5.6 m the robot covers in one prediction horizon, so every endpoint is within one rollout's reach.</p><div class="eq">$$\mathcal B_\rho=\{p\in\mathcal F:\ d_r(p)\le\rho\},\quad \partial\mathcal B_\rho=\{p\in\mathcal B_\rho:\ \exists q\in\mathrm{Adj}_8(p),\ q\in\mathcal F\setminus\mathcal B_\rho\}$$</div></div>
+  <figure><img src="img/steps/pod_3.jpg" alt="The robot-centred body and its edge" width="640" height="698" loading="lazy"></figure>
+</div>
+<div class="step">
+  <div class="step-text"><div class="step-tag">2 · Pseudopod branches as guidance trajectories</div><p class="step-intro">The term is borrowed from biology: an amoeba explores by extending temporary protrusions in several directions and then commits to some of them. Here a pseudopod is a guidance path through the body towards one exit on its membrane.</p><div class="step-n">4</div><h4>Score each exit by its promise toward the goal</h4><p>Each membrane cell $b$ is ranked by the distance to the reference path $\mathcal P$ plus the remaining path arclength $L_{\mathrm{rem}}$ from the nearest point to the goal. Dark exits are the most promising.</p><div class="eq">$$h(b)=\min_{z\in\mathcal P}\big[\lVert b-z\rVert_2+L_{\mathrm{rem}}(z)\big]$$</div></div>
+  <figure><img src="img/steps/pod_4.jpg" alt="Score each exit by its promise toward the goal" width="640" height="698" loading="lazy"></figure>
+</div>
+<div class="step">
+  <div class="step-text"><div class="step-tag">2 · Pseudopod branches as guidance trajectories</div><div class="step-n">5</div><h4>Propagate that promise through the body</h4><p>A second multi-source Dijkstra expansion pushes the exit values inward, like water flowing downhill to the exits. An obstacle-proximity multiplier (inflation cost $c(p)$, maximum non-lethal value 252) makes low-clearance connections more expensive without forbidding them.</p><div class="eq">$$D_g(p)=\min_{b\in\partial\mathcal B_\rho}\big[h(b)+d_a(p,b)\big],\quad a(p)=1+\alpha_a\tfrac{c(p)}{252}$$</div></div>
+  <figure><img src="img/steps/pod_5.jpg" alt="Propagate that promise through the body" width="640" height="698" loading="lazy"></figure>
+</div>
+<div class="step">
+  <div class="step-text"><div class="step-tag">2 · Pseudopod branches as guidance trajectories</div><div class="step-n">6</div><h4>Rank exits, keeping topologically distinct ones</h4><p>Exits are taken in order of promise and kept only if at least $s_{\min}$ away from every exit already kept, so near-duplicates are dropped. $s_{\min}$ shrinks in tight spaces and grows in open ones. Exits on the far side of an obstacle are rejected as the same route.</p></div>
+  <figure><img src="img/steps/pod_6.jpg" alt="Rank exits, keeping topologically distinct ones" width="640" height="698" loading="lazy"></figure>
+</div>
+<div class="step">
+  <div class="step-text"><div class="step-tag">2 · Pseudopod branches as guidance trajectories</div><div class="step-n">7</div><h4>Back-trace each exit into a pseudopod branch</h4><p>Each retained exit is connected to the robot by descending the distance field $d_r$, giving the guidance branch $P_m$ in metric coordinates. At most $M_{\max}=5$ branches are kept, so each is sampled by enough rollouts to be scored.</p></div>
+  <figure><img src="img/steps/pod_7.jpg" alt="Back-trace each exit into a pseudopod branch" width="640" height="698" loading="lazy"></figure>
+</div>
+<div class="step">
+  <div class="step-text"><div class="step-tag">2 · Pseudopod branches as guidance trajectories</div><div class="step-n">8</div><h4>A branch-following controller gives control means</h4><p>The operator $\mathcal A$ follows each branch with the rollout model under velocity and acceleration limits. The predicted rectangular footprint is then checked against static geometry. A branch the robot cannot follow (here P1, insufficient progress) is rejected and gets no samples.</p><div class="eq">$$\mu_m=\mathcal A(P_m,\hat x)=[u_{m,0},\dots,u_{m,T-1}]$$</div></div>
+  <figure><img src="img/steps/pod_8.jpg" alt="A branch-following controller gives control means" width="640" height="698" loading="lazy"></figure>
+</div>
+<div class="step">
+  <div class="step-text"><div class="step-tag">3 · Shared rollout-budget allocation</div><p class="step-intro">The active guidance means and a nominal fallback share one fixed batch of $N=2000$ rollouts. The fallback keeps a fraction $f_0=0.8$, warm-started from the shifted previous pooled solution, which preserves exploration outside the proposals. The other $1-f_0=0.2$ goes to the proposals.</p><div class="step-n">9</div><h4>Sample around each guided mean and the nominal</h4><p>Samples are split between proposals by a softmax over their promise $h_m$, then drawn around each mean with Gaussian noise. Orange samples follow the nominal route; magenta ones are centred on the guided mean. Every sampled sequence goes through the same rollout model and critics.</p><div class="eq">$$\pi_m=\frac{e^{-(h_m-h_{\min})/\lambda_\pi}}{\sum_{q\in\mathcal M_g}e^{-(h_q-h_{\min})/\lambda_\pi}},\quad U_m^{(i)}=\mu_m+E_m^{(i)},\ E_m^{(i)}\sim\mathcal N(0,\Sigma_m)$$</div></div>
+  <figure><img src="img/steps/pod_9.jpg" alt="Sample around each guided mean and the nominal" width="640" height="698" loading="lazy"></figure>
+</div>
+</div>
+<p>The allocation temperature $\lambda_\pi=0.75$ is distinct from the scoring temperature $\lambda$: smaller values concentrate samples on the best-ranked proposal, larger values spread them. Guidance is applied only while the nominal route is locally blocked (more than two, and more than 7%, of the global-path cells within 1.5 m ahead are lethal or inscribed-inflated). It switches off after three clear cycles, ramps in and out through a first-order filter, and is dropped within 0.5 m of the goal. In the dynamic benchmark this gate was passed in about 96% of cycles.</p>
+<p class="note-box"><b>Allocation changes where samples go, not the update rule.</b> A proposal's influence depends on its sample count and sampled costs, so opposing proposals can still blend in the final command. Topology-guided sampling provides informative exploration, not guaranteed mode separation.</p>
+<figure><img src="img/rebuilds.jpg" alt="Successive geodesic field rebuilds" width="1600" height="620" loading="lazy"><figcaption><b>The field is rebuilt as the robot moves</b> (BARN world 48): green is the geodesic body, dotted curves the retained branches. Illustration of the construction, not a scored trial.</figcaption></figure>
+<h3>4 · Predicted dynamic-obstacle cost</h3>
+<p>All rollouts are scored against predicted moving obstacles, independently of which proposal generated them. Obstacle $j$ is extrapolated at constant velocity, capped at $T_{\mathrm{pred}}$ and held thereafter. The robot is two discs of radius $r_R$ offset by $\pm\delta$ along its heading, and $d_t$ is the signed distance to the closest predicted interaction:</p>
+<div class="eq">$$\hat o_j(t\Delta t)=o_j+v_j\min(t\Delta t,T_{\mathrm{pred}}),\qquad d_t=\min_{j,\ \beta\in\{-\delta,\delta\}}\big[\lVert p_t^{\beta}-\hat o_j(t\Delta t)\rVert_2-(r_R+r_j)\big]$$</div>
+<p>A quadratic band penalises close approaches before contact, and a collision penalty plus a penetration-depth term separate colliding rollouts. The cost discourages predicted collisions without enforcing them, and the cap limits extrapolation without representing uncertainty:</p>
+<div class="eq">$$\psi(d)=\begin{cases}c_{\mathrm{crit}}\big(\tfrac{d_s-d}{d_s}\big)^2,&0\le d<d_s\\[2pt]0,&d\ge d_s\end{cases}\qquad S_{\mathrm{obs}}(U)=\kappa\Big[\sum_{t:\,d_t\ge0}\psi(d_t)+\mathbb 1[\exists t:d_t<0]\,c_{\mathrm{coll}}+c_{\mathrm{pen}}\sum_{t}\max(0,-d_t)\Big]$$</div>
+<h3>5 · Space–time route proposals</h3>
+<p class="hint">Eight steps. ← → to move.</p>
+<div class="stack" data-stack tabindex="0" aria-label="Step-by-step viewer">
+<div class="step">
+  <div class="step-text"><div class="step-tag">5 · Space–time route proposals</div><p class="step-intro">Spatial branches describe alternatives around static geometry but not arrival time. Whenever tracked moving obstacles are available, TG-MPPI lifts the robot-centred body into a layered $(x,y,t)$ graph, which lets it represent passing before, passing behind or waiting.</p><div class="step-n">1</div><h4>Predict each tracked obstacle</h4><p>Obstacles move at constant velocity, capped at $T_{\mathrm{pred}}$. The ghost discs show where the obstacle is expected at each future time.</p><div class="eq">$$\hat o_j(\tau)=o_j+v_j\tau$$</div></div>
+  <figure><img src="img/steps/st_1.jpg" alt="Predict each tracked obstacle" width="640" height="698" loading="lazy"></figure>
+</div>
+<div class="step">
+  <div class="step-text"><div class="step-tag">5 · Space–time route proposals</div><div class="step-n">2</div><h4>Lift the body into layers: a light cone</h4><p>With $T_s=3.0$ s and a layer step $\Delta t_\ell=0.20$ s there are $K=15$ layers, each a $31\times31$ grid at $\Delta r_s=0.30$ m. Each transition advances one layer and moves to an eight-connected neighbour or waits, so the reachable region widens like a cone at 1.5 m/s per cell-layer, below the 2.0 m/s control limit.</p></div>
+  <figure><img src="img/steps/st_2.jpg" alt="Lift the body into layers: a light cone" width="640" height="698" loading="lazy"></figure>
+</div>
+<div class="step">
+  <div class="step-text"><div class="step-tag">5 · Space–time route proposals</div><div class="step-n">3</div><h4>Free-cell test in every time layer</h4><p>A vertex is valid only if it passes the static costmap test and its centre clears every predicted obstacle at that layer's time $\tau_\ell$. The same cell can be free at one layer and blocked at another.</p><div class="eq">$$\lVert p-\hat o_j(\tau_\ell)\rVert_2>r_{st}+r_j\quad\forall j$$</div></div>
+  <figure><img src="img/steps/st_3.jpg" alt="Free-cell test in every time layer" width="640" height="698" loading="lazy"></figure>
+</div>
+<div class="step">
+  <div class="step-text"><div class="step-tag">5 · Space–time route proposals</div><div class="step-n">4</div><h4>The layered flood volume</h4><p>Flooding the valid vertices gives the reachable $(x,y,t)$ volume $G_\ell(p)$, the minimum accumulated transition cost to vertex $(p,\ell)$. Moving costs the Euclidean step length; waiting costs only $\eta_w=0.01$ m per layer, enough to break ties in favour of progress. The dotted line is the obstacle's tube.</p></div>
+  <figure><img src="img/steps/st_4.jpg" alt="The layered flood volume" width="640" height="698" loading="lazy"></figure>
+</div>
+<div class="step">
+  <div class="step-text"><div class="step-tag">5 · Space–time route proposals</div><div class="step-n">5</div><h4>Rank exits on the final layer</h4><p>Final-layer exits are ranked by cost-to-come plus the spatial terminal value $D_g$ from the pseudopod stage. Exits worse than the best by more than $\Delta H_{\max}=1.0$ m are discarded.</p><div class="eq">$$H_{st}(p)=G_K(p)+D_g(p)$$</div></div>
+  <figure><img src="img/steps/st_5.jpg" alt="Rank exits on the final layer" width="640" height="698" loading="lazy"></figure>
+</div>
+<div class="step">
+  <div class="step-text"><div class="step-tag">5 · Space–time route proposals</div><div class="step-n">6</div><h4>Routes and their winding classes</h4><p>Routes are classified by how they pass each obstacle. The accumulated relative angle $\nu_j$ is turned into a signature $\zeta_j\in\{-1,0,+1\}$ (not yet passed, passed clockwise, passed counter-clockwise). The best route from every unseen signature is kept, with $\nu_{\min}=1/(4\pi)$ (0.5 rad), and a second pass adds geometrically distant routes that share one. This gives an operational mix of winding-class and geometric diversity, not an exhaustive classification of homotopy classes.</p><div class="eq">$$\nu_j(P)=\tfrac1{2\pi}\sum_{\ell=1}^{L}\mathrm{wrap}(\theta_{j,\ell}-\theta_{j,\ell-1}),\ \ \zeta_j(P)=\begin{cases}-1,&\nu_j\le-\nu_{\min}\\0,&|\nu_j|<\nu_{\min}\\1,&\nu_j\ge\nu_{\min}\end{cases}$$</div></div>
+  <figure><img src="img/steps/st_6.jpg" alt="Routes and their winding classes" width="640" height="698" loading="lazy"></figure>
+</div>
+<div class="step">
+  <div class="step-text"><div class="step-tag">5 · Space–time route proposals</div><div class="step-n">7</div><h4>Activation gate: do moving obstacles change the route?</h4><p>The body is also built without predicted obstacles. Space–time routes replace the spatial pseudopods in the same five slots only when the best promise with obstacles is worse by at least $g_{st}=0.20$ m, and stay active until the gap falls below $g_{st}/2$ to avoid rapid switching. Here the gap is 0.40 m, so the gate is open.</p><div class="eq">$$H^{\mathrm{dyn}}_{st}-H^{\mathrm{free}}_{st}\ \ge\ g_{st}$$</div></div>
+  <figure><img src="img/steps/st_7.jpg" alt="Activation gate: do moving obstacles change the route?" width="640" height="698" loading="lazy"></figure>
+</div>
+<div class="step">
+  <div class="step-text"><div class="step-tag">5 · Space–time route proposals</div><div class="step-n">8</div><h4>Routes become ancillary control means</h4><p>The retained routes initialise MPPI proposal means. Here $\mu_0$ and $\mu_2$ pass the obstacle on either side, and $\mu_1$ waits in place. Every rollout still faces the soft obstacle cost, and the routes share the same pooled update as the spatial pseudopods.</p></div>
+  <figure><img src="img/steps/st_8.jpg" alt="Routes become ancillary control means" width="640" height="698" loading="lazy"></figure>
+</div>
+</div>
+<figure style="max-width:560px;margin:34px auto 0"><img src="img/steps/st_wait_vs_detour.jpg" alt="Space–time proposals: wait or detour" width="720" height="966" loading="lazy"><figcaption style="text-align:center"><b>Wait or detour.</b> With a moving obstacle crossing the direct path, space–time proposals include waiting it out (teal) and detouring around it (orange).</figcaption></figure><h3>The whole cycle</h3>
+  <ol class="algo">
+    <li>Flood free space from the robot and extract the geodesic body $\mathcal B_\rho$ and its membrane $\partial\mathcal B_\rho$.</li>
+    <li>Propagate the navigation value $D_g$ and backtrace distinct pseudopods $\{P_m\}$.</li>
+    <li>If the local path is blocked: build space–time routes, and if the gate is open use them in place of the spatial branches. Validate each mean against the rectangular footprint.</li>
+    <li>Allocate rollouts to the fallback and the active proposals, sample around each mean, propagate through the rollout model.</li>
+    <li>Score all rollouts with the same critics, including the predicted-obstacle cost.</li>
+    <li>Combine them in <b>one pooled softmax</b>, apply the first command, and store the solution as next cycle's fallback.</li>
+  </ol>
+  <table style="margin-top:26px">
+    <tr><th>Setting</th><th>Value</th><th>Setting</th><th>Value</th></tr>
+    <tr><td>Samples per cycle $N$</td><td>2000</td><td>Geodesic reach $\rho$</td><td>4.2 m</td></tr>
+    <tr><td>Horizon $T,\Delta t$</td><td>56 steps, 0.05 s (2.8 s)</td><td>Max pseudopods $M_{\max}$</td><td>5</td></tr>
+    <tr><td>Softmax temperature $\lambda$</td><td>0.3</td><td>Guided / nominal share</td><td>0.2 / 0.8</td></tr>
+    <tr><td>Controller rate</td><td>20 Hz</td><td>Allocation temperature $\lambda_\pi$</td><td>0.75</td></tr>
+    <tr><td>Speed / yaw-rate limit</td><td>2.0 m/s, 1.9 rad/s</td><td>Space–time horizon, layer step</td><td>3.0 s, 0.20 s</td></tr>
+  </table>
+</div></section>
+
+<section class="alt"><div class="wide">
+  <h2>Blocked route</h2>
+  <p class="lead">A peer robot enters the left branch of a split corridor, invalidating the nominal route while another branch stays open. Ten matched seeds.</p>
+  <div class="row3">
+    <div><div class="lab bad">Vanilla MPPI</div><video autoplay muted loop playsinline preload="metadata"><source src="video/blocked-vanilla.mp4" type="video/mp4"></video></div>
+    <div><div class="lab bad">Geodesic-only</div><video autoplay muted loop playsinline preload="metadata"><source src="video/blocked-geodesic.mp4" type="video/mp4"></video></div>
+    <div><div class="lab good">TG-MPPI</div><video autoplay muted loop playsinline preload="metadata"><source src="video/blocked-tgmppi.mp4" type="video/mp4"></video></div>
+  </div>
+  <p class="cap">The green region is the geodesic body. Pseudopod proposals were selected in about half of all cycles and raised completion from 2/10 runs (geodesic-only) to 9/10 (mode-selective update) and 10/10 (pooled update, a one-run difference). Mean peer clearance rose from 0.131 m to 0.703 m. This is mechanism-level evidence: a sandbox controller, one geometry, ten seeds.</p>
+  <figure><img src="img/blocked-route.jpg" alt="Blocked-route attribution" width="1500" height="544" loading="lazy"><figcaption><b>Attribution over ten paired seeds:</b> success rate, mean peer clearance and mean stall time for geodesic flow alone against full TG-MPPI.</figcaption></figure>
+</div></section>
+
+<section><div class="col">
+  <h2>Nav2 / Gazebo benchmark</h2>
+  <p>TG-MPPI is a Nav2 controller plugin (C++/LibTorch, CUDA). We compare <b>A</b> prediction-aware Nav2 MPPI, <b>B</b> spatial TG-MPPI, <b>C</b> full TG-MPPI with space–time proposals and <b>D</b> the same plugin with guidance disabled, with matched sampling and cost settings.</p>
+  <table>
+    <tr><th>Dynamic benchmark<br><small>37 trials · 176 planned legs</small></th><th>A</th><th>B</th><th>C</th></tr>
+    <tr><td>Completed legs</td><td>91 (52%)</td><td>91 (52%)</td><td class="b">111 (63%)</td></tr>
+    <tr><td>Legs with contact</td><td>48 (27%)</td><td>46 (26%)</td><td class="b">39 (22%)</td></tr>
+    <tr><td>Static BARN, 27 trials</td><td>27/27, no contact</td><td>–</td><td>27/27, no contact</td></tr>
+    <tr><td>Mean controller cycle</td><td>not logged</td><td>11.2 ms</td><td>12.1 ms</td></tr>
+  </table>
+  <p class="cap">The paired interval for completion (C against A) is −3 to +26 points, so this is a trend and not an established advantage. Effective speed on successful legs was similar across configurations (0.83 to 0.90 m/s), so lower contact did not come from driving slower.</p>
+  <figure><img src="img/results-dynamic.jpg" alt="Completed legs and legs with contact" width="1400" height="738" loading="lazy"><figcaption><b>Completed legs and legs with contact</b> as a share of planned legs, with 95% bootstrap intervals over trials.</figcaption></figure>
+
+  <h3>Guidance ablation</h3>
+  <p>With guidance disabled, the plugin performed at the level of prediction-aware Nav2 MPPI (completion 74% against 76%, contact 23% against 21%), so the implementation alone gave no advantage. Enabling guidance lowered contact from 23% to 14% for both B and C (−9 points, interval −19 to 0, 15 trials). This is the clearest signal in the data.</p>
+  <figure><img src="img/ablation.jpg" alt="Guidance ablation" width="1400" height="590" loading="lazy"><figcaption><b>Ablation</b> over 15 trials and 66 planned legs per configuration. D is TG-MPPI with guidance off.</figcaption></figure>
+</div></section>
+
+<section class="alt"><div class="wide">
+  <h2>Real-robot experiments on SLIP</h2>
+  <p class="lead">SLIP is a custom four-wheel skid-steer robot for load transport on construction sites. Left of each clip: the RViz view of the costmap and proposals. Right: overhead cameras.</p>
+
+  <h3 style="text-align:center">Dynamic virtual obstacles, figure-eight</h3>
+  <video controls muted loop playsinline preload="metadata"><source src="video/real-dynamic.mp4" type="video/mp4"></video>
+  <p class="cap">MPPI (left) and TG-MPPI (right) on the same obstacle layout, 4× speed, one session per controller. Spatial TG-MPPI kept a median closest clearance of 0.22 m against 0.10 m, spent 7.1% of active driving within 0.30 m of a disc against 22.1%, and had 3 virtual contacts in 22 encounters against 4 in 9. With so few encounters the difference is not statistically reliable (p = 0.08 and 0.09).</p>
+
+  <div class="row2" style="margin-top:34px">
+    <div>
+      <h3>Narrow passage</h3>
+      <video controls muted loop playsinline preload="metadata"><source src="video/narrow-corridor.mp4" type="video/mp4"></video>
+      <p class="cap">SLIP traversed the passage and a 90° turn without intervention: 6.6 m in 13.9 s, clearance of the real 0.86 × 0.64 m footprint above 0.11 m. Pink and cyan lines are ancillary proposals.</p>
+    </div>
+    <div>
+      <h3>Cluttered arena laps</h3>
+      <video controls muted loop playsinline preload="metadata"><source src="video/arena-lap.mp4" type="video/mp4"></video>
+      <p class="cap">A 19.1 m figure-eight loop around obstacles, shown at 2× speed. In the 5-minute recording the controller aborted once and the loop script re-issued the goal; the cause is not established.</p>
+    </div>
+  </div>
+  <div class="row2">
+    <figure><img src="img/narrow-result.jpg" alt="Executed path and clearance in the narrow passage" width="1300" height="1130" loading="lazy"><figcaption><b>Narrow passage:</b> executed path from the Vicon pose, coloured by speed, with speed and footprint clearance over time.</figcaption></figure>
+    <figure><img src="img/virtual-obstacles.jpg" alt="Executed paths around virtual obstacles" width="900" height="1060" loading="lazy"><figcaption><b>Virtual obstacles:</b> (a) TG-MPPI, (b) MPPI. Coloured stretches are within 0.5 m of a disc; crosses mark virtual contacts.</figcaption></figure>
+  </div>
+</div></section>
+
+<section><div class="col">
+  <h2>Limitations</h2>
+  <ul class="plain">
+    <li><b>Trends, not proof.</b> Several intervals include zero and the ordering of configurations varies between worlds. The data do not establish a general advantage over prediction-aware MPPI.</li>
+    <li><b>No formal safety guarantee.</b> Behaviour depends on finite sampling, obstacle prediction and critic penalties; penetrations occurred in every benchmark configuration and on the robot.</li>
+    <li><b>Space–time layer.</b> More than half of the filled space–time slots could not be followed by the rollout model, and the worlds contain no designed temporal conflict.</li>
+    <li><b>Hardware.</b> Real-time feasibility (about 11–19 ms per cycle) was shown on a development laptop, not yet on SLIP's Jetson Orin Nano.</li>
+    <li><b>Future work.</b> A blocked-route study on the deployed Nav2 controller, designed temporal conflicts, repeated randomised physical trials and asynchronous flooding.</li>
+  </ul>
+</div></section>
+
+<section class="alt" id="bibtex"><div class="col">
+  <h2>BibTeX</h2>
+  <pre>@mastersthesis{subbiah2026tgmppi,
+  title  = {{TG-MPPI} on {SLIP}: a Skid-Steer Robot for Imperfect Places},
+  author = {Subbiah, Saran Sundar},
+  school = {Delft University of Technology},
+  type   = {MSc thesis, Robotics},
+  year   = {2026}
+}</pre>
+</div></section>
+
+<footer><div class="col">Saran Sundar Subbiah · MSc Robotics, TU Delft · <a href="../">SLIP project site</a><br>Supervisor: Dr. Laura Ferranti · External committee: Dr. Arkady Zgonnikov, Dr. Jordan Boyle</div></footer>
+
+<script>
+(function(){
+  var stacks=[].slice.call(document.querySelectorAll('[data-stack]')),hover=null;
+  stacks.forEach(function(st){
+    var steps=[].slice.call(st.querySelectorAll(':scope > .step')),n=steps.length,cur=0;
+    if(!n)return;
+    var body=document.createElement('div');body.className='stack-body';
+    steps.forEach(function(x){body.appendChild(x);x.querySelectorAll('img').forEach(function(i){i.loading='eager'})});
+    var bar=document.createElement('div');bar.className='stack-bar';
+    bar.innerHTML='<button class="stack-btn prev" aria-label="Previous step">&#8592;</button><span class="count"></span><button class="stack-btn next" aria-label="Next step">&#8594;</button><div class="dots"></div><span class="kb">use \u2190 \u2192 keys</span>';
+    st.appendChild(bar);st.appendChild(body);st.classList.add('js');
+    var prev=bar.querySelector('.prev'),next=bar.querySelector('.next'),cnt=bar.querySelector('.count'),dots=bar.querySelector('.dots');
+    steps.forEach(function(x,i){var d=document.createElement('button');d.setAttribute('aria-label','Step '+(i+1)+': '+x.querySelector('h4').textContent);d.title=x.querySelector('h4').textContent;d.onclick=function(){go(i)};dots.appendChild(d)});
+    function go(i){
+      cur=Math.max(0,Math.min(n-1,i));
+      steps.forEach(function(x,j){x.classList.toggle('active',j===cur)});
+      [].forEach.call(dots.children,function(d,j){d.classList.toggle('on',j===cur)});
+      cnt.textContent=(cur+1)+' / '+n;prev.disabled=cur===0;next.disabled=cur===n-1;
+    }
+    prev.onclick=function(){go(cur-1)};next.onclick=function(){go(cur+1)};
+    st._go=go;st._cur=function(){return cur};
+    st.addEventListener('mouseenter',function(){hover=st});st.addEventListener('mouseleave',function(){if(hover===st)hover=null});
+    go(0);
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+    if(/INPUT|TEXTAREA|VIDEO/.test((e.target.tagName||'')))return;
+    var st=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('[data-stack]')||hover;
+    if(!st||!st._go)return;
+    e.preventDefault();st._go(st._cur()+(e.key==='ArrowRight'?1:-1));
+  });
+})();
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+</body>
+</html>
