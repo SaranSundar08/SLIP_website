@@ -34,10 +34,10 @@
       <a href="#pipeline">Pipeline</a>
       <a href="#field">Field Trials</a>
       <a href="#research">Research</a>
-      <a href="https://example.com/amoeba-mppi-thesis" target="_blank" rel="noopener" class="ext-link" title="Opens the Geodesic Amoeba MPPI thesis site in a new tab — placeholder link, swap in the real URL once that site is live">Amoeba MPPI ↗</a>
+      <a href="https://example.com/topology-guided-mppi-thesis" target="_blank" rel="noopener" class="ext-link" title="Opens the Topology-Guided MPPI thesis site in a new tab — placeholder link, swap in the real URL once that site is live">Topology MPPI ↗</a>
       <a href="#timeline">Timeline</a>
       <a href="#about">About</a>
-      <a class="nav-cta" href="assets/docs/SLIP-thesis-pitch.pdf" target="_blank" rel="noopener">Thesis PDF ↓</a>
+      <a class="nav-cta" href="assets/docs/TGMPPI-thesis.pdf" target="_blank" rel="noopener">Thesis PDF ↓</a>
     </nav>
     <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
       <span></span><span></span><span></span>
@@ -61,11 +61,11 @@
       <p class="hero-lede">
         A skid-steer autonomous ground robot built to study navigation in the environments that break tidy assumptions —
         uneven floors, thresholds, scaffolding, and active construction sites. SLIP is the experimental platform behind an
-        MSc Robotics research effort into sampling-based, uncertainty-aware navigation for unstructured terrain.
+        MSc Robotics research effort into topology-guided, sampling-based navigation for unstructured terrain.
       </p>
       <div class="hero-actions">
         <a href="#field" class="btn btn-primary">See it on a real construction site ↓</a>
-        <a href="assets/docs/SLIP-thesis-pitch.pdf" class="btn btn-ghost" target="_blank" rel="noopener">Download thesis pitch (PDF)</a>
+        <a href="assets/docs/TGMPPI-thesis.pdf" class="btn btn-ghost" target="_blank" rel="noopener">Download thesis (PDF)</a>
       </div>
       <ul class="chip-row" aria-label="Key technologies">
         <li>ROS 2</li><li>Nav2</li><li>FAST-LIO2</li><li>Jetson Orin Nano</li><li>Skid-Steer UGV</li>
@@ -95,7 +95,7 @@
           </div>
           <div class="fact">
             <span class="fact-label">Research question</span>
-            <span class="fact-value">Can sampling-based, uncertainty-aware control (MPPI) outperform classical planners
+            <span class="fact-value">Can topology-guided sampling-based control (MPPI) outperform classical planners
               for a real skid-steer UGV navigating unstructured, dynamic terrain?</span>
           </div>
           <div class="fact">
@@ -291,7 +291,7 @@
         <div class="ct-row" role="row">
           <span data-label="Domain">Navigation</span>
           <span data-label="Problem">Local planner instability in narrow spaces</span>
-          <span data-label="Fix">Motivates the MPPI-based research direction below</span>
+          <span data-label="Fix">Motivates the topology-guided MPPI research direction below</span>
         </div>
       </div>
 
@@ -434,12 +434,12 @@
   <section class="section" id="research">
     <div class="section-inner narrow">
       <p class="section-kicker">06 — Research Direction</p>
-      <h2>Toward uncertainty-aware, 3D-aware navigation</h2>
+      <h2>Toward topology-guided navigation</h2>
       <p class="section-intro">
         SLIP exists to test navigation ideas on a real, physically difficult platform rather than in simulation alone.
         The current direction centers on sampling-based stochastic optimal control for ground robot navigation —
-        specifically Model Predictive Path Integral control (MPPI) as an approach to handling uncertainty and dynamic
-        environments that classical planners tend to handle poorly.
+        specifically Model Predictive Path Integral control (MPPI), guided by the topology of the environment, as an
+        approach to cluttered, dynamic environments that classical planners tend to handle poorly.
       </p>
 
       <div class="research-list">
@@ -449,14 +449,14 @@
             promising approach for handling uncertainty and dynamic environments in real time.</p>
         </div>
         <div class="research-item">
-          <h4>3D-aware MPPI</h4>
-          <p>Current focus: MPPI variants that incorporate environment structure directly into trajectory sampling,
-            rather than treating terrain as a flat 2D costmap.</p>
+          <h4>Topology-guided MPPI</h4>
+          <p>Current focus: using the topological structure of the environment to guide MPPI trajectory sampling,
+            so samples cover distinct route options instead of collapsing onto a single local minimum.</p>
         </div>
         <div class="research-item">
           <h4>LiDAR-based perception integration</h4>
-          <p>Coupling the planner with FAST-LIO2 and a live point-cloud map, so trajectory sampling reasons about
-            real 3D structure rather than a pre-built map.</p>
+          <p>Coupling the planner with FAST-LIO2 and a live point-cloud map, so topology and trajectory sampling are
+            derived from the live 3D structure rather than a pre-built map.</p>
         </div>
         <div class="research-item">
           <h4>Benchmarking</h4>
@@ -475,7 +475,7 @@
           <li>Exploring reinforcement learning as a complementary direction</li>
           <li>Contingency: Clearpath Husky UGV or simulation-based evaluation if hardware access changes</li>
         </ul>
-        <a class="about-link ext-link" href="https://example.com/amoeba-mppi-thesis" target="_blank" rel="noopener" title="Placeholder link, swap in the real URL once the thesis site is live">The full MPPI research write-up lives on a separate site ↗</a>
+        <a class="about-link ext-link" href="https://example.com/topology-guided-mppi-thesis" target="_blank" rel="noopener" title="Placeholder link, swap in the real URL once the thesis site is live">The full topology-guided MPPI research write-up lives on a separate site ↗</a>
       </div>
     </div>
   </section>
@@ -491,7 +491,7 @@
           <div class="tl-content">
             <span class="tl-date">2024</span>
             <h4>Thesis pitch &amp; literature review</h4>
-            <p>Research direction defined: sampling-based, uncertainty-aware navigation (MPPI) for an unstructured-terrain UGV.</p>
+            <p>Research direction defined: topology-guided, sampling-based navigation (MPPI) for an unstructured-terrain UGV.</p>
           </div>
         </div>
         <div class="tl-item">
@@ -547,7 +547,7 @@
             <a href="mailto:saransundar2002@gmail.com" class="about-link">Email</a>
             <a href="https://www.linkedin.com/in/saran-sundar/" class="about-link" target="_blank" rel="noopener">LinkedIn</a>
             <a href="https://github.com/SaranSundar08" class="about-link" target="_blank" rel="noopener">GitHub</a>
-            <a href="assets/docs/SLIP-thesis-pitch.pdf" class="about-link" target="_blank" rel="noopener">Thesis Pitch (PDF)</a>
+            <a href="assets/docs/TGMPPI-thesis.pdf" class="about-link" target="_blank" rel="noopener">Thesis (PDF)</a>
           </div>
         </div>
       </div>

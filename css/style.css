@@ -73,8 +73,8 @@ ul{ margin:0; padding:0; list-style:none; }
 .brand-sub{ font-family:var(--mono); font-size:.62rem; text-transform:uppercase; letter-spacing:.06em; color:var(--text-faint); }
 
 .header-right{ display:flex; align-items:center; gap:8px; }
-.site-nav{ display:flex; align-items:center; gap:22px; }
-.site-nav a{
+.site-nav{ display:flex; align-items:center; gap:clamp(12px,1.6vw,22px); }
+.site-nav a{ white-space:nowrap;
   text-decoration:none; color:var(--text-dim); font-size:.88rem; font-weight:500;
   transition:color .15s ease;
 }
